@@ -67,7 +67,9 @@ object Commands {
         "प्ले" to "play", "प्लै" to "play", "सॉन्ग" to "song", "सोंग" to "song", "सॉंग" to "song", "सांग" to "song",
         "सॉन्ग्स" to "songs", "सोंग्स" to "songs", "लोकल" to "local", "डिवाइस" to "device", "रैंडम" to "random",
         "कोई" to "koi", "कुछ" to "kuch", "भी" to "bhi", "सा" to "sa", "मेरे" to "mere", "अपने" to "apne", "अप" to "up",
-        "ऐप" to "app", "एप" to "app", "वीडियो" to "video", "बजा" to "baja", "चला" to "chala", "लगा" to "laga"
+        "ऐप" to "app", "एप" to "app", "वीडियो" to "video", "बजा" to "baja", "चला" to "chala", "लगा" to "laga",
+        "ऑफलाइन" to "offline", "ऑफ़लाइन" to "offline", "ऑफ़्लाइन" to "offline", "स्टोरेज" to "storage",
+        "गानों" to "gaana", "गानें" to "gaana", "गाना" to "gaana", "म्यूज़िक" to "music", "म्युजिक" to "music", "सुनो" to "suno"
     )
     private val dev: Map<String, String> =
         devPairs.associate { Normalizer.normalize(it.first, Normalizer.Form.NFC) to it.second }
@@ -452,14 +454,14 @@ object Commands {
         val wantsSpotify = has("spotify")
         if (has("youtube") || wantsSpotify || playLike || (has("player") && musicContext) || (searchOnly && has(*musicWords.toTypedArray()))) {
             val noise = setOf("youtube", "spotify", "search", "play", "baja", "bajao", "chalao", "chala", "lagao", "laga", "dhundo", "dhoondo", "find", "on", "for",
-                "dekho", "open", "khol", "kholo", "launch", "app", "phone", "mein", "me", "pe", "par", "downloaded", "download", "local", "offline", "memory", "from", "by", "default", "player", "phone") + musicWords
+                "dekho", "open", "khol", "kholo", "launch", "app", "phone", "mein", "me", "pe", "par", "downloaded", "download", "local", "offline", "memory", "from", "by", "default", "player", "phone", "storage", "internal") + musicWords
             // song names keep small words like "hi", "ho", "de" (e.g. "tum hi ho"), so only command words are removed
             val fillers = noise + setOf("please", "pls", "hey", "badshah", "kar", "karo", "kro", "dena", "zara", "jara", "mujhe", "se", "ko",
                 "random", "koi", "kuch", "bhi", "sa", "any", "some", "mere", "apne", "mera", "apna", "up", "device", "my", "one", "ek", "ka", "ki", "ke")
             val qTokens = tokens.filter { it.isNotBlank() && it !in fillers }.toMutableList()
             if (qTokens.size > 1 && qTokens.last() in setOf("do", "de")) qTokens.removeAt(qTokens.lastIndex)
             val q = qTokens.joinToString(" ")
-            val localHint = sub("music app", "phone mein", "phone me", "downloaded", "download", "offline", "local", "memory", "device")
+            val localHint = sub("music app", "phone mein", "phone me", "downloaded", "download", "offline", "local", "memory", "device", "storage", "internal")
             // "play any song from my phone": no song name, so pick a random local song
             if (q.isBlank() && localHint && !has("youtube") && !wantsSpotify) {
                 if (!Actions.audioPermOk(ctx)) return "To play songs from your phone, allow 'Music files' in Setup."
@@ -574,8 +576,11 @@ object Commands {
         // open questions -> Gemini
         // Phone actions are only done by the local code above. If one reaches this point it was not understood,
         // and Gemini must NOT answer it (it would falsely claim "playing... done").
+        // also match Devanagari roots directly, in case the speech recognizer wrote a form that is not in devPairs
+        val devRoots = listOf("गाना", "गाने", "गानों", "सॉन्ग", "सोंग", "सांग", "म्यूजिक", "म्यूज़िक", "प्ले", "चला", "बजा", "यूट्यूब", "कॉल", "मैसेज", "खोल", "अलार्म", "टाइमर")
         if (has("play", "baja", "bajao", "chalao", "chala", "lagao", "laga", "song", "songs", "gaana", "gana", "gaane", "music", "youtube", "spotify",
-                "call", "message", "msg", "open", "khol", "alarm", "timer", "volume", "flashlight", "torch", "lock", "send", "bhejo")) {
+                "call", "message", "msg", "open", "khol", "alarm", "timer", "volume", "flashlight", "torch", "lock", "send", "bhejo") ||
+            devRoots.any { raw.contains(it) }) {
             return "Sorry, I could not do that. Try for example: \"YouTube pe <song name> bajao\" or \"play any song from my phone\"."
         }
         val gKey = a.prefs.geminiKey
