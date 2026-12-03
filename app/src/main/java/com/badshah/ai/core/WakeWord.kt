@@ -33,6 +33,7 @@ object WakeWord {
     private var lastFire = 0L
     private val re = Regex("बाद\\s*(शा|सा)")
 
+    @JvmName("postStatus")
     fun setStatus(s: String) { Assistant.main.post { status = s } }
 
     private fun modelDir(ctx: Context) = File(ctx.filesDir, "vosk/$MODEL")
