@@ -1,4 +1,4 @@
 <resources>
     <string name="app_name">BADSHAH AI</string>
-    <string name="a11y_desc">Used to send WhatsApp messages instantly (it only presses WhatsApp's Send button) and as a phone-lock fallback. It only works on the WhatsApp window and never saves or records anything.</string>
+    <string name="a11y_desc">Used to send WhatsApp messages instantly (it only presses the Send button in WhatsApp) and as a phone-lock fallback. It only works on the WhatsApp window and never saves or records anything.</string>
 </resources>
